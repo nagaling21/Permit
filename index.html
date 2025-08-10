@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Office Belagavi - Vehicle Permit Checker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom right, #f0f8ff, #e0f7fa);
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #00695c;
+        margin-bottom: 10px;
+    }
+    .container {
+        max-width: 500px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    input[type="text"], input[type="file"] {
+        width: 90%;
+        padding: 10px;
+        font-size: 18px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+    }
+    button {
+        padding: 10px 20px;
+        font-size: 18px;
+        background-color: #00695c;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    button:hover {
+        background-color: #004d40;
+    }
+    .result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: bold;
+    }
+    .allowed {
+        background-color: #e0f7e9;
+        color: #2e7d32;
+        border: 2px solid #2e7d32;
+    }
+    .not-allowed {
+        background-color: #ffebee;
+        color: #c62828;
+        border: 2px solid #c62828;
+    }
+</style>
+</head>
+<body>
+
+<h1>🚚 Food Office Belagavi</h1>
+<p>Vehicle Permit Checker</p>
+
+<div class="container">
+    <input type="file" id="fileUpload" accept=".csv">
+    <br>
+    <input type="text" id="vehicleInput" placeholder="Enter Vehicle Number (e.g. KA495841)">
+    <button onclick="checkVehicle()">Check</button>
+    <div id="result" class="result" style="display:none;"></div>
+</div>
+
+<script>
+    let vehicles = [];
+
+    // Handle CSV file upload
+    document.getElementById('fileUpload').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        Papa.parse(file, {
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                vehicles = results.data.map(row => ({
+                    taluk: row["Taluk"] || "",
+                    number: (row["Vehicle Number"] || "").toUpperCase().trim(),
+                    contractor: row["Contractor"] || ""
+                }));
+                alert("✅ Vehicle list uploaded successfully!");
+            }
+        });
+    });
+
+    function checkVehicle() {
+        const input = document.getElementById("vehicleInput").value.trim().toUpperCase();
+        const resultDiv = document.getElementById("result");
+
+        if (!input) {
+            resultDiv.style.display = "block";
+            resultDiv.className = "result not-allowed";
+            resultDiv.innerHTML = "❌ Please enter a vehicle number";
+            return;
+        }
+
+        const found = vehicles.find(v => v.number === input);
+
+        if (found) {
+            resultDiv.style.display = "block";
+            resultDiv.className = "result allowed";
+            resultDiv.innerHTML = `✅ Permitted to UNLOAD <br> 🚚 ${found.number} <br> 📍 ${found.taluk} <br> 🏢 ${found.contractor}`;
+        } else {
+            resultDiv.style.display = "block";
+            resultDiv.className = "result not-allowed";
+            resultDiv.innerHTML = `❌ Not Permitted <br> 🚚 ${input}`;
+        }
+    }
+</script>
+
+</body>
+</html>
